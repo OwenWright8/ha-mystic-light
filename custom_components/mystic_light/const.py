@@ -13,3 +13,14 @@ DEFAULT_MAX_POWER = 60
 
 # Styles that show a single solid colour, in order of preference.
 SOLID_STYLES = ("Steady", "Static", "Always On", "Direct")
+
+# Two-colour effects the bridge runs itself on the ARGB headers (bridge name: HA name).
+# Only offered when the bridge reports them, so an older bridge keeps working.
+NO_EFFECT = "none"
+TWO_TONE = "two_tone"
+BRIDGE_EFFECTS = {
+    TWO_TONE: "Two-tone",
+    "spin": "Two-tone spin",
+    "flow": "Two-tone flow",
+    "swap": "Two-tone swap",
+}

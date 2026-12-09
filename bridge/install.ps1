@@ -37,6 +37,15 @@ $taskPrincipal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNA
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings `
     -Principal $taskPrincipal -Force | Out-Null
 
+# On-demand task the supervisor uses to (re)start MSI's LEDKeeper2 when the SDK stops
+# answering, so LEDKeeper2 runs on its own rather than inside the bridge's process tree.
+$keeperExe = 'C:\Program Files (x86)\MSI\MSI Center\Mystic Light\LEDKeeper2.exe'
+$keeperAction = New-ScheduledTaskAction -Execute $keeperExe -WorkingDirectory (Split-Path $keeperExe)
+$keeperSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries `
+    -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'Mystic Light LEDKeeper' -Action $keeperAction -Settings $keeperSettings `
+    -Principal $taskPrincipal -Force | Out-Null
+
 Get-NetFirewallRule -DisplayName $taskName -ErrorAction SilentlyContinue | Remove-NetFirewallRule
 New-NetFirewallRule -DisplayName $taskName -Direction Inbound -Action Allow -Protocol TCP `
     -LocalPort $config.port -RemoteAddress LocalSubnet -Profile Any | Out-Null
